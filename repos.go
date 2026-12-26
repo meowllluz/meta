@@ -59,6 +59,9 @@ func repoCommit(dir string) string {
 
 // cmdSync клонирует/обновляет все репозитории из META_REPOS в /var/db/meta/repos.
 func cmdSync(cfg *Config) error {
+	if err := requireRoot(cfg); err != nil {
+		return err
+	}
 	if len(cfg.MetaRepos) == 0 {
 		fmt.Println("META_REPOS пуст в " + configPath())
 		return nil
