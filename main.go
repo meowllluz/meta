@@ -20,7 +20,7 @@ func main() {
 		a := args[i]
 		if a == "--root" {
 			if i+1 >= len(args) {
-				fmt.Fprintln(os.Stderr, "meta: --root требует путь")
+				fmt.Fprintln(os.Stderr, "meta: --root requires a path")
 				os.Exit(1)
 			}
 			rootDir = args[i+1]

@@ -31,10 +31,10 @@ func cmdRemove(cfg *Config, args []string) error {
 	}
 	for _, n := range names {
 		if _, ok := st.Installed[n]; !ok {
-			return fmt.Errorf("%s не установлен через meta", n)
+			return fmt.Errorf("%s was not installed by meta", n)
 		}
 	}
-	if !auto && !confirm("removed", names) {
+	if !auto && !confirm("remove", names) {
 		fmt.Println("aborted")
 		return nil
 	}
@@ -90,7 +90,7 @@ func cmdUpgrade(cfg *Config, args []string) error {
 		return nil
 	}
 	sortStrings(todo)
-	if !auto && !confirm("upgraded", todo) {
+	if !auto && !confirm("upgrade", todo) {
 		fmt.Println("aborted")
 		return nil
 	}

@@ -64,10 +64,10 @@ func parseRecipe(data []byte, name, repo, path string) (*Recipe, error) {
 		r.Pkg.Name = name
 	}
 	if r.Pkg.Name != name {
-		return nil, fmt.Errorf("%s: pkg.name=%q не совпадает с именем файла %q", path, r.Pkg.Name, name)
+		return nil, fmt.Errorf("%s: pkg.name=%q does not match file name %q", path, r.Pkg.Name, name)
 	}
 	if r.Pkg.Version == "" {
-		return nil, fmt.Errorf("%s: нет pkg.version", path)
+		return nil, fmt.Errorf("%s: missing pkg.version", path)
 	}
 	if r.Pkg.Type == "" {
 		r.Pkg.Type = "pkg"
@@ -75,7 +75,7 @@ func parseRecipe(data []byte, name, repo, path string) (*Recipe, error) {
 	switch r.Pkg.Type {
 	case "pkg", "dots":
 	default:
-		return nil, fmt.Errorf("%s: неизвестный pkg.type %q (pkg | dots)", path, r.Pkg.Type)
+		return nil, fmt.Errorf("%s: unknown pkg.type %q (pkg | dots)", path, r.Pkg.Type)
 	}
 	r.Name, r.Repo, r.Path, r.Raw = name, repo, path, data
 	return &r, nil

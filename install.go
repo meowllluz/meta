@@ -47,7 +47,7 @@ func cmdInstall(cfg *Config, args []string) error {
 		return err
 	}
 	if !auto {
-		if !confirm("installed", names) {
+		if !confirm("install", names) {
 			fmt.Println("aborted")
 			return nil
 		}
@@ -68,7 +68,7 @@ func requireRoot(cfg *Config) error {
 	if os.Geteuid() == 0 || rootDir != "" {
 		return nil
 	}
-	return fmt.Errorf("нужен root: %s meta ...", cfg.Escalator)
+	return fmt.Errorf("root required: %s meta ...", cfg.Escalator)
 }
 
 func confirm(action string, items []string) bool {
@@ -100,21 +100,21 @@ func installRecipe(cfg *Config, name string, o installOpts) error {
 			if o.asDep {
 				return nil
 			}
-			return fmt.Errorf("%s уже установлен (%s)", name, cur)
+			return fmt.Errorf("%s is already installed (%s)", name, cur)
 		}
 		update = true
-		fmt.Printf("%s: обновление %s → %s\n", name, cur, r.Pkg.Version)
+		fmt.Printf("%s: upgrade %s -> %s\n", name, cur, r.Pkg.Version)
 	}
 
 	// Зависимости: сначала рецепт (meta), потом meow (репозиторий Void).
 	for _, d := range r.Deps.Build {
 		if err := ensureDep(cfg, d, o); err != nil {
-			return fmt.Errorf("%s: build-зависимость %s: %w", name, d, err)
+			return fmt.Errorf("%s: build dependency %s: %w", name, d, err)
 		}
 	}
 	for _, d := range r.Deps.Run {
 		if err := ensureDep(cfg, d, o); err != nil {
-			return fmt.Errorf("%s: зависимость %s: %w", name, d, err)
+			return fmt.Errorf("%s: dependency %s: %w", name, d, err)
 		}
 	}
 
@@ -123,7 +123,7 @@ func installRecipe(cfg *Config, name string, o installOpts) error {
 		return err
 	}
 	if o.keep {
-		fmt.Printf("tmp остаётся: %s\n", tmp)
+		fmt.Printf("build dir kept: %s\n", tmp)
 	} else {
 		defer os.RemoveAll(tmp)
 	}
@@ -184,7 +184,7 @@ func installRecipe(cfg *Config, name string, o installOpts) error {
 		return err
 	}
 	if len(placed) == 0 {
-		fmt.Fprintln(os.Stderr, "warning: рецепт ничего не положил в $DESTDIR")
+		fmt.Fprintln(os.Stderr, "warning: recipe left $DESTDIR empty")
 	}
 
 	pkg := &Pkg{
@@ -247,7 +247,7 @@ func installRecipe(cfg *Config, name string, o installOpts) error {
 	}
 	recordHooks(pkg)
 
-	fmt.Printf("%s %s установлен (%s)\n", name, r.Pkg.Version, r.Repo)
+	fmt.Printf("%s %s installed (%s)\n", name, r.Pkg.Version, r.Repo)
 	return nil
 }
 
@@ -272,7 +272,7 @@ func runMeow(cfg *Config, args ...string) error {
 	if bin == "" {
 		b, err := exec.LookPath("meow")
 		if err != nil {
-			return fmt.Errorf("meow не найден в PATH: %w", err)
+			return fmt.Errorf("meow not found in PATH: %w", err)
 		}
 		bin = b
 	}
@@ -297,15 +297,15 @@ func ensureGit(cfg *Config) error {
 	if haveGit() {
 		return nil
 	}
-	fmt.Fprintln(os.Stderr, "meta: git не установлен, а он нужен для клонирования.")
-	if !askYesNo("поставить git через meow install git?") {
-		return fmt.Errorf("без git не обойтись: %s meow install git", cfg.Escalator)
+	fmt.Fprintln(os.Stderr, "meta: git is not installed, but cloning needs it.")
+	if !askYesNo("install git via meow install git?") {
+		return fmt.Errorf("git is required: %s meow install git", cfg.Escalator)
 	}
 	if err := runMeow(cfg, "install", "-y", "git"); err != nil {
-		return fmt.Errorf("установка git через meow: %w", err)
+		return fmt.Errorf("installing git via meow: %w", err)
 	}
 	if !haveGit() {
-		return fmt.Errorf("git установлен, но его всё ещё нет в PATH")
+		return fmt.Errorf("git is installed but still not in PATH")
 	}
 	return nil
 }
@@ -377,7 +377,7 @@ func runStage(r *Recipe, name string, cmds []string, env []string, cwd string, l
 		cmd.Stdout = logfOr(os.Stdout, logf)
 		cmd.Stderr = logfOr(os.Stderr, logf)
 		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("стадия %s: %q: %w", name, c, err)
+			return fmt.Errorf("stage %s: %q: %w", name, c, err)
 		}
 	}
 	return nil

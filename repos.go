@@ -63,7 +63,7 @@ func cmdSync(cfg *Config) error {
 		return err
 	}
 	if len(cfg.MetaRepos) == 0 {
-		fmt.Println("META_REPOS пуст в " + configPath())
+		fmt.Println("META_REPOS is empty in " + configPath())
 		return nil
 	}
 	if err := ensureGit(cfg); err != nil {
@@ -75,23 +75,23 @@ func cmdSync(cfg *Config) error {
 	for _, url := range cfg.MetaRepos {
 		name := repoName(url)
 		if name == "" {
-			fmt.Fprintf(os.Stderr, "meta: пропускаю %q — не понял имя\n", url)
+			fmt.Fprintf(os.Stderr, "meta: skipping %q: cannot derive repo name\n", url)
 			continue
 		}
 		dir := filepath.Join(reposDir(), name)
 		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
 			if out, err := git("-C", dir, "pull", "--ff-only", "--quiet"); err != nil {
-				fmt.Fprintf(os.Stderr, "meta: %s: pull не удался: %v\n%s\n", name, err, out)
+				fmt.Fprintf(os.Stderr, "meta: %s: pull failed: %v\n%s\n", name, err, out)
 				continue
 			}
 		} else if out, err := git("clone", "--depth", "1", "--quiet", url, dir); err != nil {
-			fmt.Fprintf(os.Stderr, "meta: %s: clone не удался: %v\n%s\n", name, err, out)
+			fmt.Fprintf(os.Stderr, "meta: %s: clone failed: %v\n%s\n", name, err, out)
 			continue
 		} else {
 			// успешно
 		}
 		n := len(recipeNamesIn(dir))
-		fmt.Printf("%s: %d рецептов (%s)\n", name, n, repoCommit(dir))
+		fmt.Printf("%s: %d recipes (%s)\n", name, n, repoCommit(dir))
 	}
 	return nil
 }
@@ -99,7 +99,7 @@ func cmdSync(cfg *Config) error {
 // findRecipe ищет рецепт по имени: local, затем репо из pm.conf по порядку.
 func findRecipe(cfg *Config, name string) (*Recipe, error) {
 	if strings.ContainsAny(name, "/\\") {
-		return nil, fmt.Errorf("плохое имя рецепта: %q", name)
+		return nil, fmt.Errorf("bad recipe name: %q", name)
 	}
 	for _, s := range sources(cfg) {
 		p := filepath.Join(s.dir, "recipes", name+".toml")
@@ -115,7 +115,7 @@ func findRecipe(cfg *Config, name string) (*Recipe, error) {
 		}
 		return r, nil
 	}
-	return nil, fmt.Errorf("рецепт %s не найден (meta sync?)", name)
+	return nil, fmt.Errorf("recipe %s not found (run 'meta sync'?)", name)
 }
 
 // allRecipes — все видимые рецепты с учётом приоритета (local > репо по порядку).
