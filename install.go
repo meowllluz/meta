@@ -150,6 +150,9 @@ func installRecipe(cfg *Config, name string, o installOpts) error {
 	}
 
 	if r.Clone.Repo != "" {
+		if err := ensureGit(cfg); err != nil {
+			return err
+		}
 		if err := cloneSource(r, src); err != nil {
 			return err
 		}
@@ -281,6 +284,38 @@ func runMeow(cfg *Config, args ...string) error {
 	cmd := exec.Command(bin, full...)
 	cmd.Stdout, cmd.Stderr, cmd.Stdin = os.Stdout, os.Stderr, os.Stdin
 	return cmd.Run()
+}
+
+func haveGit() bool {
+	_, err := exec.LookPath("git")
+	return err == nil
+}
+
+// ensureGit: без git не склонировать ни репо рецептов, ни исходники. Если его
+// нет — предлагаем поставить через meow (пакет git есть в репозитории Void).
+func ensureGit(cfg *Config) error {
+	if haveGit() {
+		return nil
+	}
+	fmt.Fprintln(os.Stderr, "meta: git не установлен, а он нужен для клонирования.")
+	if !askYesNo("поставить git через meow install git?") {
+		return fmt.Errorf("без git не обойтись: %s meow install git", cfg.Escalator)
+	}
+	if err := runMeow(cfg, "install", "-y", "git"); err != nil {
+		return fmt.Errorf("установка git через meow: %w", err)
+	}
+	if !haveGit() {
+		return fmt.Errorf("git установлен, но его всё ещё нет в PATH")
+	}
+	return nil
+}
+
+func askYesNo(q string) bool {
+	fmt.Fprintf(os.Stderr, "%s [Y/n] ", q)
+	var line string
+	fmt.Fscanln(os.Stdin, &line)
+	line = strings.ToLower(strings.TrimSpace(line))
+	return line == "" || line == "y" || line == "yes"
 }
 
 func cloneSource(r *Recipe, src string) error {

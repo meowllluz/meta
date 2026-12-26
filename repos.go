@@ -66,6 +66,9 @@ func cmdSync(cfg *Config) error {
 		fmt.Println("META_REPOS пуст в " + configPath())
 		return nil
 	}
+	if err := ensureGit(cfg); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(reposDir(), 0755); err != nil {
 		return err
 	}
